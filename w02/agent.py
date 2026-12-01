@@ -24,7 +24,7 @@ def add_assistant_message(messages,message):
     messages.append({"role": "assistant", "content":  message.content if isinstance(message,Message) else message})
     return messages
 
-def chat(messages,tools=None):
+def chat(messages,tools=None,system=None):
     params = {
           "model":model,
              "messages":messages,
@@ -32,6 +32,8 @@ def chat(messages,tools=None):
     }
     if tools:
         params["tools"]=tools
+    if system:
+        params["system"]=system
     response=client.messages.create(**params)
     return response
 
@@ -39,9 +41,9 @@ def chat(messages,tools=None):
 #tools
 def run_sql(sql):
     BASE_DIR = Path(__file__).resolve().parent
-    DATA_DIR = BASE_DIR.parent / "data"
+    # w02 has no taxi.duckdb of its own; reuse w01's (same dataset), like verify.ipynb does
     # read_only=True opens the db in a mode that rejects any write/DDL statement outright
-    con = duckdb.connect(str(BASE_DIR / "taxi.duckdb"),read_only=True)
+    con = duckdb.connect(str(BASE_DIR.parent / "w01" / "taxi.duckdb"),read_only=True)
     res=con.execute(f"""{sql}""").fetchall()
     return res
 
@@ -117,10 +119,14 @@ def run_tools(message):
 
 def run_conversation(messages):
     # counter starts at 1 and is incremented before use, so this runs exactly max_steps times
+    SYSTEM = """You answer questions about NYC taxi data by querying it with run_sql.
+End every reply with a JSON object on its own line: {"answer": <value>}
+Numbers raw: no $, commas or %. Percentages as 0-100. Round to 2 decimals.
+Names as plain strings exactly as they appear in the data."""
     counter=1
     while counter<=max_steps:
         counter=counter+1
-        result=chat(messages,tools=tools_schema)
+        result=chat(messages,tools=tools_schema,system=SYSTEM)
         #print(result)
         add_assistant_message(messages,result)
 
