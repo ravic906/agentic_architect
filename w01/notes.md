@@ -23,9 +23,3 @@ Verification SQL: w01/verify.ipynb
 | 10 | How many trips start and end in the same zone? | N/A* | **160,076 trips** start and end in the same zone (where PULocationID = DOLocationID). | 160,076 | ✅ |
 
 \* Predictions weren't recorded before running the agent/SQL this round, so this column is left blank rather than filled in after the fact. Next spot check: write predictions here first, before running verify.ipynb.
-
-## Summary
-- Score: 10 / 10
-- Predictions right: N/A (no predictions were recorded blind this round)
-- Failure patterns: none observed — agent's SQL and final answers matched independent hand-written SQL on all 10 questions
-- What I'd change first: record predictions in this table *before* running the agent next time, so the Predicted column is a real blind check rather than blank
