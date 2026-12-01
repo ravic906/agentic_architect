@@ -10,12 +10,13 @@ import json
 
 client = Anthropic()
 model="claude-sonnet-5"
-max_steps=10
+max_steps=8
 
 messages=[]
 
 #helper functions
 def add_user_message(messages,message):
+    # message.content lets us pass a raw string straight in, or unwrap an API Message object
     messages.append({"role": "user", "content": message.content if isinstance(message,Message) else message})
     return messages
 
@@ -31,13 +32,7 @@ def chat(messages,tools=None):
     }
     if tools:
         params["tools"]=tools
-
     response=client.messages.create(**params)
-   
-    
-        
-    
-    
     return response
 
 
@@ -45,7 +40,8 @@ def chat(messages,tools=None):
 def run_sql(sql):
     BASE_DIR = Path(__file__).resolve().parent
     DATA_DIR = BASE_DIR.parent / "data"
-    con = duckdb.connect(str(BASE_DIR / "taxi.duckdb"))
+    # read_only=True opens the db in a mode that rejects any write/DDL statement outright
+    con = duckdb.connect(str(BASE_DIR / "taxi.duckdb"),read_only=True)
     res=con.execute(f"""{sql}""").fetchall()
     return res
 
@@ -88,14 +84,18 @@ tools_schema = [
 ]
 
 def tool_run(name,input):
+    # dispatch table: only run_sql exists today, but this is where more tools would branch in
     if name=='run_sql':
         return run_sql(**input)
 
 def run_tools(message):
+    # a single model turn can contain several tool_use blocks; run each one
     tool_requests=[ block for block in message.content
             if block.type == "tool_use"]
     tool_result_blocks=[]
     for tool_request in tool_requests:
+        print(f'tool_call: {tool_request.name}:', tool_request.input)
+
         try:
             tool_output=tool_run(tool_request.name,tool_request.input)
             tool_result_block={
@@ -105,6 +105,7 @@ def run_tools(message):
                         "is_error":False
                     }
         except Exception as e:
+                    # never let a bad query crash the loop - report the error back to the model instead
                     tool_result_block={
                         "type":"tool_result",
                         "tool_use_id":tool_request.id,
@@ -113,8 +114,9 @@ def run_tools(message):
                     }
         tool_result_blocks.append(tool_result_block)
     return tool_result_blocks
-    
+
 def run_conversation(messages):
+    # counter starts at 1 and is incremented before use, so this runs exactly max_steps times
     counter=1
     while counter<=max_steps:
         counter=counter+1
@@ -122,9 +124,10 @@ def run_conversation(messages):
         #print(result)
         add_assistant_message(messages,result)
 
-        if result.stop_reason!='tool_use':
+        if result.stop_reason!='tool_use':  # model gave a final answer, no tools requested
             break
 
+        # tool results go back in as a "user" turn, matched to each call by tool_use_id
         tool_result=run_tools(result)
         add_user_message(messages,tool_result)
 
@@ -137,12 +140,15 @@ def print_final_answer(messages):
         if block.type=="text":
             print(block.text)
 
-messages=[]
-add_user_message(messages, input("Question here:"))
-print_final_answer(messages)
+def ask(question):
+    # notebook/test-friendly entry point: fresh conversation in, final answer text out
+    msgs=[]
+    add_user_message(msgs, question)
+    run_conversation(msgs)
+    last_assistant=msgs[-1]
+    return "\n".join(block.text for block in last_assistant["content"] if block.type=="text")
 
-
-import duckdb
-BASE_DIR = Path(__file__).resolve().parent
-con = duckdb.connect(str(BASE_DIR / "taxi.duckdb"), read_only=True)
-print(con.sql("SELECT * FROM trips limit 10").df())
+if __name__ == "__main__":
+    messages=[]
+    add_user_message(messages, input("Question here:"))
+    print_final_answer(messages)

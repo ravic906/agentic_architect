@@ -1,0 +1,29 @@
+# Week 1: Agent spot check (task 1.5)
+
+Data: NYC yellow taxi, Sep 2026 (`trips`, `zones` in taxi.duckdb)
+Agent: agent.py, model claude-sonnet-5, max 8 steps
+Verification SQL: w01/verify.ipynb
+
+## Cleaning rules I used
+- (e.g. none, raw data as-is / excluded fare_amount <= 0)
+
+## Results
+
+| # | Question | Predicted | Agent answer | My SQL answer | Correct? | What went wrong |
+|---|----------|-----------|--------------|---------------|----------|-----------------|
+| 1 | How many trips are in the dataset? | | 3,876,044 trips | 3,876,044 | ✅ | |
+| 2 | What is the average fare_amount, in dollars? | | $23.10 | $23.10 (23.0979589989...) | ✅ | |
+| 3 | What share of trips were paid by credit card (payment_type = 1), as a percentage? | | 60.17% | 2,332,127 / 3,876,044 = 60.17% | ✅ | |
+| 4 | Which hour of the day (0–23) had the most pickups? | | hour 18, 268,207 trips | hour 18, 268,207 trips | ✅ | |
+| 5 | How many trips lasted longer than 60 minutes (dropoff minus pickup)? | | 69,988 trips | 69,988 | ✅ | |
+| 6 | Which pickup zone has the most trips? | | Upper East Side South, 172,832 trips | Upper East Side South | ✅ | |
+| 7 | How many trips started at JFK Airport? | | 151,619 trips (LocationID 132) | 151,619 | ✅ | |
+| 8 | What is the average fare for trips starting at LaGuardia Airport? | | $45.28 (100,040 trips) | $45.28 (45.2822684926...) | ✅ | |
+| 9 | What share of all trips start or end at JFK, LaGuardia or Newark, as a percentage? | | ≈8.32% | ≈8.32% | ✅ | |
+| 10 | How many trips start and end in the same zone? | | 160,076 trips | 160,076 | ✅ | |
+
+## Summary
+- Score: 10 / 10
+- Predictions right: Y / 10
+- Failure patterns: none observed — agent's SQL and final answers matched independent hand-written SQL on all 10 questions
+- What I'd change first: (one idea, which feeds week 2.5)
