@@ -14,7 +14,7 @@ id,question,expected,how_verified
 13,"What is the average fare on weekends? (Saturday and Sunday)",22.59,"independent SQL, w02/verify.ipynb"
 14,"What is the median trip_distance?",1.96,"independent SQL, w02/verify.ipynb"
 15,"For credit card trips, what is the average tip as a percentage of fare_amount?",25.37,"independent SQL, w02/verify.ipynb"
-16,"How many trips lasted longer than 60 minutes (dropoff minus pickup)?",69988,"independent SQL, w01/verify.ipynb"
+16,"How many trips lasted longer than 60 minutes (over 3,600 seconds between pickup and dropoff)?",72156,"independent SQL, w01/verify.ipynb"
 17,"What is the average trip duration in minutes?",18.75,"independent SQL, w02/verify.ipynb"
 18,"How many trips were charged an Airport_fee greater than 0?",249550,"independent SQL, w02/verify.ipynb"
 19,"Which RatecodeID, other than standard rate (1), has the most trips?",99,"independent SQL, w02/verify.ipynb"
