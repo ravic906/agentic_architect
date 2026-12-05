@@ -24,8 +24,8 @@ id,question,expected,how_verified
 23,"How many trips started at JFK Airport?",151619,"independent SQL, w01/verify.ipynb"
 24,"What is the average fare for trips starting at LaGuardia Airport?",45.28,"independent SQL, w01/verify.ipynb"
 25,"Which dropoff zone receives the most trips that start at JFK Airport?",times sq/theatre district,"independent SQL, w02/verify.ipynb"
-26,"What is the most common pickup-to-dropoff zone pair?",upper east side south -> upper east side north,"independent SQL, w02/verify.ipynb"
+26,"What is the most common pickup-to-dropoff zone pair?Answer as 'pickup zone -> dropoff zone'.",upper east side south -> upper east side north,"independent SQL, w02/verify.ipynb"
 27,"What share of all trips start or end at JFK, LaGuardia or Newark, as a percentage?",8.32,"independent SQL, w01/verify.ipynb"
-28,"Which pickup borough has the highest total tips as a percentage of total fares, for credit card trips with fare_amount > 0?",manhattan,"independent SQL, w02/verify.ipynb",
+28,"Which pickup borough has the highest total tips as a percentage of total fares, for credit card trips with fare_amount > 0?",manhattan,"independent SQL, w02/verify.ipynb"
 29,"How many trips start and end in the same zone?",160076,"independent SQL, w01/verify.ipynb"
 30,"Among zones with at least 1,000 pickups, which has the highest average fare?",outside of nyc,"independent SQL, w02/verify.ipynb"

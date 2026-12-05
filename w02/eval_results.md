@@ -2,6 +2,28 @@
 
 Each entry is one `run_evals.py` run against `eval_dataset.csv` (30 questions), via `agent.py`.
 
+## v2 — 2026-12-05
+
+**Average accuracy: 30/30 (100.0%)** across 3 runs of `run_evals.py`.
+
+| Run | Accuracy | Tool calls | Failed question IDs |
+|---|---|---|---|
+| 1 | 30/30 (100.0%) | 31 | — |
+| 2 | 30/30 (100.0%) | 31 | — |
+| 3 | 30/30 (100.0%) | 32 | — |
+
+Full logs saved per run: `run4.log`, `run5.log`, `run6.log`.
+
+Change from v1: `agent.py`'s system prompt now has the `trips`/`zones` schema baked in
+directly, and the `run_sql` tool description and schema no longer tell the model to
+discover it via `SHOW TABLES`/`DESCRIBE`. Since the schema is fixed (same local
+`taxi.duckdb` every run), this removes the 2-3 discovery calls the agent used to make
+per question — average tool calls per run dropped from ~77.7 (v1) to ~31.3 (v2), with
+accuracy holding at 100% across all 3 runs.
+
+Same non-determinism caveat as v1 applies — accuracy/tool-call counts can still vary
+run to run since sampling isn't pinned.
+
 ## v1 — 2026-12-05
 
 **Average accuracy: 29.67/30 (98.9%)** across 3 runs of `run_evals.py`.

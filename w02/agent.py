@@ -62,10 +62,10 @@ tools_schema = [
             "more than 4 passengers?'). Do not use this tool for questions "
             "that don't require querying the taxi data. Write queries using "
             "DuckDB SQL syntax. Only SELECT/aggregate queries are supported; "
-            "do not attempt INSERT, UPDATE, DELETE, or DDL statements. If "
-            "you don't know the exact table or column names, first query "
-            "with 'SHOW TABLES' or 'DESCRIBE <table>' to discover the schema "
-            "before writing your main query."
+            "do not attempt INSERT, UPDATE, DELETE, or DDL statements. The "
+            "schema (tables and columns) is already given to you in the "
+            "system prompt - do not query SHOW TABLES or DESCRIBE, just "
+            "write the query directly."
         ),
         "input_schema": {
             "type": "object",
@@ -120,6 +120,38 @@ def run_tools(message):
 def run_conversation(messages):
     # counter starts at 1 and is incremented before use, so this runs exactly max_steps times
     SYSTEM = """You answer questions about NYC taxi data by querying it with run_sql.
+
+The database has exactly two tables. Do not run SHOW TABLES or DESCRIBE - use this schema directly:
+
+trips
+  VendorID               INTEGER
+  tpep_pickup_datetime   TIMESTAMP
+  tpep_dropoff_datetime  TIMESTAMP
+  passenger_count        BIGINT
+  trip_distance          DOUBLE
+  RatecodeID             BIGINT
+  store_and_fwd_flag     VARCHAR
+  PULocationID           INTEGER  -- join to zones.LocationID
+  DOLocationID           INTEGER  -- join to zones.LocationID
+  payment_type           BIGINT
+  fare_amount            DOUBLE
+  extra                  DOUBLE
+  mta_tax                DOUBLE
+  tip_amount             DOUBLE
+  tolls_amount           DOUBLE
+  improvement_surcharge  DOUBLE
+  total_amount           DOUBLE
+  congestion_surcharge   DOUBLE
+  Airport_fee            DOUBLE
+  cbd_congestion_fee     DOUBLE
+  request_source         VARCHAR
+
+zones
+  LocationID    BIGINT
+  Borough       VARCHAR
+  Zone          VARCHAR
+  service_zone  VARCHAR
+
 End every reply with a JSON object on its own line: {"answer": <value>}
 Numbers raw: no $, commas or %. Percentages as 0-100. Round to 2 decimals.
 Names as plain strings exactly as they appear in the data."""
