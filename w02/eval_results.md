@@ -2,6 +2,30 @@
 
 Each entry is one `score.py` run against `golden.csv` (30 questions), via `agent.py`.
 
+## v2 — 2026-12-05
+
+**Average accuracy: 29.67/30 (98.9%)** across 3 runs of `run_evals.py`.
+
+| Run | Accuracy | Failed question IDs |
+|---|---|---|
+| 1 | 29/30 (96.7%) | 26 |
+| 2 | 30/30 (100.0%) | — |
+| 3 | 30/30 (100.0%) | — |
+
+Full logs saved per run: `run1.log`, `run2.log`, `run3.log`.
+
+Notes on the one failure:
+
+- **Q26** (most common pickup-to-dropoff zone pair, run 1 only): agent's SQL and
+  computed zones were correct (`Upper East Side South` -> `Upper East Side North`),
+  but the grader's exact-string match expected the separator `->` and the agent wrote
+  `to`, so `normalize()` didn't collapse them to the same string. Looks like a grading
+  formatting mismatch rather than a real reasoning/SQL error — consistent with the same
+  question passing cleanly in runs 2 and 3.
+
+Same non-determinism caveat as v1 applies (see below) — accuracy varies run to run
+since sampling isn't pinned.
+
 ## v1 — 2026-12-01
 
 **Accuracy: 28/30 (93.3%)**

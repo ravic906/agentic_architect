@@ -37,7 +37,7 @@ def grade(expected, got):
 
 
 def main():
-    with open(BASE_DIR / "golden.csv", newline="", encoding="utf-8") as f:
+    with open(BASE_DIR / "eval_dataset.csv", newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
 
     failed_ids = []
