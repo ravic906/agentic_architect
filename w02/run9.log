@@ -8,11 +8,11 @@ tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(fare_amount), 2) FROM trips'}
 CORRECT. expected='23.10' got=23.1
 
 ===== Q3: What is the average trip_distance, in miles? =====
-tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(trip_distance), 2) FROM trips'}
+tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(trip_distance), 2) AS avg_trip_distance FROM trips'}
 CORRECT. expected='4.97' got=4.97
 
 ===== Q4: What is the total of total_amount across all trips? =====
-tool_call: run_sql: {'sql': 'SELECT SUM(total_amount) FROM trips'}
+tool_call: run_sql: {'sql': 'SELECT ROUND(SUM(total_amount), 2) AS total FROM trips'}
 CORRECT. expected='124556840.78' got=124556840.78
 
 ===== Q5: How many trips had a passenger_count of 1? =====
@@ -20,7 +20,7 @@ tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE passenger_count = 
 CORRECT. expected='2237305' got=2237305
 
 ===== Q6: What share of trips were paid by credit card (payment_type = 1), as a percentage? =====
-tool_call: run_sql: {'sql': 'SELECT 100.0 * SUM(CASE WHEN payment_type = 1 THEN 1 ELSE 0 END) / COUNT(*) FROM trips'}
+tool_call: run_sql: {'sql': 'SELECT ROUND(100.0 * SUM(CASE WHEN payment_type = 1 THEN 1 ELSE 0 END) / COUNT(*), 2) AS credit_card_pct FROM trips'}
 CORRECT. expected='60.17' got=60.17
 
 ===== Q7: What is the maximum tip_amount recorded? =====
@@ -32,23 +32,23 @@ tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE tolls_amount > 0'}
 CORRECT. expected='296639' got=296639
 
 ===== Q9: Which VendorID has the most trips? =====
-tool_call: run_sql: {'sql': 'SELECT VendorID, COUNT(*) AS cnt FROM trips GROUP BY VendorID ORDER BY cnt DESC LIMIT 1'}
+tool_call: run_sql: {'sql': 'SELECT VendorID, COUNT(*) AS trip_count FROM trips GROUP BY VendorID ORDER BY trip_count DESC'}
 CORRECT. expected='2' got=2
 
 ===== Q10: Which payment_type is the second most common? =====
-tool_call: run_sql: {'sql': 'SELECT payment_type, COUNT(*) c FROM trips GROUP BY payment_type ORDER BY c DESC LIMIT 5'}
+tool_call: run_sql: {'sql': 'SELECT payment_type, COUNT(*) AS n FROM trips GROUP BY payment_type ORDER BY n DESC'}
 CORRECT. expected='0' got=0
 
 ===== Q11: Which day of the month had the most pickups? =====
-tool_call: run_sql: {'sql': 'SELECT EXTRACT(day FROM tpep_pickup_datetime) AS day, COUNT(*) AS cnt FROM trips GROUP BY day ORDER BY cnt DESC LIMIT 5'}
+tool_call: run_sql: {'sql': 'SELECT DAY(tpep_pickup_datetime) AS day_of_month, COUNT(*) AS pickups FROM trips GROUP BY 1 ORDER BY 2 DESC LIMIT 5'}
 CORRECT. expected='17' got=17
 
 ===== Q12: Which hour of the day (0-23) had the most pickups? =====
-tool_call: run_sql: {'sql': 'SELECT EXTRACT(hour FROM tpep_pickup_datetime) AS hr, COUNT(*) AS cnt FROM trips GROUP BY hr ORDER BY cnt DESC LIMIT 1'}
+tool_call: run_sql: {'sql': 'SELECT EXTRACT(HOUR FROM tpep_pickup_datetime) AS hour, COUNT(*) AS pickups FROM trips GROUP BY hour ORDER BY pickups DESC LIMIT 5'}
 CORRECT. expected='18' got=18
 
 ===== Q13: What is the average fare on weekends? (Saturday and Sunday) =====
-tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(fare_amount),2) FROM trips WHERE dayofweek(tpep_pickup_datetime) IN (0,6)'}
+tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(fare_amount), 2) AS avg_fare FROM trips WHERE DAYOFWEEK(tpep_pickup_datetime) IN (0, 6)'}
 CORRECT. expected='22.59' got=22.59
 
 ===== Q14: What is the median trip_distance? =====
@@ -56,15 +56,15 @@ tool_call: run_sql: {'sql': 'SELECT median(trip_distance) FROM trips'}
 CORRECT. expected='1.96' got=1.96
 
 ===== Q15: For credit card trips, what is the average tip as a percentage of fare_amount? =====
-tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(tip_amount/fare_amount*100),2) FROM trips WHERE payment_type=1 AND fare_amount>0'}
+tool_call: run_sql: {'sql': 'SELECT ROUND(100.0 * SUM(tip_amount) / SUM(fare_amount), 2) AS pct_of_total_fare, ROUND(AVG(100.0 * tip_amount / fare_amount), 2) AS avg_of_trip_pct, COUNT(*) AS n FROM trips WHERE payment_type = 1 AND fare_amount > 0'}
 CORRECT. expected='25.37' got=25.37
 
 ===== Q16: How many trips lasted longer than 60 minutes (over 3,600 seconds between pickup and dropoff)? =====
-tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE EXTRACT(EPOCH FROM (tpep_dropoff_datetime - tpep_pickup_datetime)) > 3600'}
+tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE epoch(tpep_dropoff_datetime) - epoch(tpep_pickup_datetime) > 3600'}
 CORRECT. expected='72156' got=72156
 
 ===== Q17: What is the average trip duration in minutes? =====
-tool_call: run_sql: {'sql': 'SELECT AVG(EXTRACT(EPOCH FROM (tpep_dropoff_datetime - tpep_pickup_datetime))/60.0) FROM trips'}
+tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(epoch(tpep_dropoff_datetime) - epoch(tpep_pickup_datetime)) / 60.0, 2) AS avg_duration_minutes FROM trips'}
 CORRECT. expected='18.75' got=18.75
 
 ===== Q18: How many trips were charged an Airport_fee greater than 0? =====
@@ -72,7 +72,7 @@ tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE Airport_fee > 0'}
 CORRECT. expected='249550' got=249550
 
 ===== Q19: Which RatecodeID, other than standard rate (1), has the most trips? It's important to not consider unknown codes, which is 99 in this case. =====
-tool_call: run_sql: {'sql': 'SELECT RatecodeID, COUNT(*) c FROM trips WHERE RatecodeID != 1 AND RatecodeID != 99 GROUP BY RatecodeID ORDER BY c DESC LIMIT 5'}
+tool_call: run_sql: {'sql': 'SELECT RatecodeID, COUNT(*) AS trips FROM trips WHERE RatecodeID <> 1 AND RatecodeID <> 99 AND RatecodeID IS NOT NULL GROUP BY RatecodeID ORDER BY trips DESC LIMIT 5'}
 CORRECT. expected='2' got=2
 
 ===== Q20: How many trips have a fare_amount of zero or less? =====
@@ -80,36 +80,37 @@ tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE fare_amount <= 0'}
 CORRECT. expected='16542' got=16542
 
 ===== Q21: Which pickup zone has the most trips? =====
-tool_call: run_sql: {'sql': 'SELECT z.Zone, COUNT(*) AS cnt FROM trips t JOIN zones z ON t.PULocationID = z.LocationID GROUP BY z.Zone ORDER BY cnt DESC LIMIT 1'}
+tool_call: run_sql: {'sql': 'SELECT z.Zone, z.Borough, COUNT(*) AS trips FROM trips t JOIN zones z ON t.PULocationID = z.LocationID GROUP BY z.Zone, z.Borough ORDER BY trips DESC LIMIT 5'}
 CORRECT. expected='upper east side south' got='Upper East Side South'
 
 ===== Q22: Which borough has the most pickups? =====
-tool_call: run_sql: {'sql': 'SELECT z.Borough, COUNT(*) AS cnt FROM trips t JOIN zones z ON t.PULocationID = z.LocationID GROUP BY z.Borough ORDER BY cnt DESC LIMIT 5'}
+tool_call: run_sql: {'sql': 'SELECT z.Borough, COUNT(*) AS pickups FROM trips t JOIN zones z ON t.PULocationID = z.LocationID GROUP BY z.Borough ORDER BY pickups DESC LIMIT 5'}
 CORRECT. expected='manhattan' got='Manhattan'
 
 ===== Q23: How many trips started at JFK Airport? =====
-tool_call: run_sql: {'sql': "SELECT COUNT(*) FROM trips t JOIN zones z ON t.PULocationID = z.LocationID WHERE z.Zone = 'JFK Airport'"}
+tool_call: run_sql: {'sql': "SELECT z.LocationID, z.Zone, z.Borough, COUNT(t.PULocationID) AS trips FROM zones z LEFT JOIN trips t ON t.PULocationID = z.LocationID WHERE z.Zone ILIKE '%JFK%' GROUP BY z.LocationID, z.Zone, z.Borough ORDER BY z.LocationID"}
 CORRECT. expected='151619' got=151619
 
 ===== Q24: What is the average fare for trips starting at LaGuardia Airport? =====
-tool_call: run_sql: {'sql': "SELECT ROUND(AVG(t.fare_amount),2) FROM trips t JOIN zones z ON t.PULocationID = z.LocationID WHERE z.Zone = 'LaGuardia Airport'"}
+tool_call: run_sql: {'sql': "SELECT LocationID, Borough, Zone, service_zone FROM zones WHERE Zone ILIKE '%LaGuardia%'"}
+tool_call: run_sql: {'sql': 'SELECT ROUND(AVG(fare_amount), 2) AS avg_fare, COUNT(*) AS trips FROM trips WHERE PULocationID = 138'}
 CORRECT. expected='45.28' got=45.28
 
 ===== Q25: Which dropoff zone receives the most trips that start at JFK Airport? =====
-tool_call: run_sql: {'sql': "SELECT z2.Zone, COUNT(*) cnt\nFROM trips t\nJOIN zones z1 ON t.PULocationID = z1.LocationID\nJOIN zones z2 ON t.DOLocationID = z2.LocationID\nWHERE z1.Zone = 'JFK Airport'\nGROUP BY z2.Zone\nORDER BY cnt DESC\nLIMIT 5"}
+tool_call: run_sql: {'sql': "SELECT z.Zone, z.Borough, COUNT(*) AS trips\nFROM trips t\nJOIN zones p ON t.PULocationID = p.LocationID\nJOIN zones z ON t.DOLocationID = z.LocationID\nWHERE p.Zone = 'JFK Airport'\nGROUP BY z.Zone, z.Borough\nORDER BY trips DESC\nLIMIT 5;"}
 CORRECT. expected='times sq/theatre district' got='Times Sq/Theatre District'
 
 ===== Q26: What is the most common pickup-to-dropoff zone pair?Answer as 'pickup zone -> dropoff zone'. =====
-tool_call: run_sql: {'sql': 'SELECT pz.Zone AS pickup_zone, dz.Zone AS dropoff_zone, COUNT(*) AS cnt\nFROM trips t\nJOIN zones pz ON t.PULocationID = pz.LocationID\nJOIN zones dz ON t.DOLocationID = dz.LocationID\nGROUP BY pz.Zone, dz.Zone\nORDER BY cnt DESC\nLIMIT 1'}
+tool_call: run_sql: {'sql': 'SELECT p.Zone AS pickup, d.Zone AS dropoff, COUNT(*) AS cnt FROM trips t JOIN zones p ON t.PULocationID = p.LocationID JOIN zones d ON t.DOLocationID = d.LocationID GROUP BY 1, 2 ORDER BY cnt DESC LIMIT 5'}
 CORRECT. expected='upper east side south -> upper east side north' got='Upper East Side South -> Upper East Side North'
 
 ===== Q27: What share of all trips start or end at JFK, LaGuardia or Newark, as a percentage? =====
-tool_call: run_sql: {'sql': "\nSELECT \n  100.0 * SUM(CASE WHEN pu.Zone IN ('JFK Airport','LaGuardia Airport','Newark Airport') \n                     OR do.Zone IN ('JFK Airport','LaGuardia Airport','Newark Airport') THEN 1 ELSE 0 END) / COUNT(*) AS pct\nFROM trips t\nJOIN zones pu ON t.PULocationID = pu.LocationID\nJOIN zones do ON t.DOLocationID = do.LocationID\n"}
-tool_call: run_sql: {'sql': "\nSELECT \n  100.0 * SUM(CASE WHEN pu.Zone IN ('JFK Airport','LaGuardia Airport','Newark Airport') \n                     OR dz.Zone IN ('JFK Airport','LaGuardia Airport','Newark Airport') THEN 1 ELSE 0 END) / COUNT(*) AS pct\nFROM trips t\nJOIN zones pu ON t.PULocationID = pu.LocationID\nJOIN zones dz ON t.DOLocationID = dz.LocationID\n"}
+tool_call: run_sql: {'sql': "SELECT LocationID, Borough, Zone, service_zone FROM zones WHERE Zone ILIKE '%JFK%' OR Zone ILIKE '%LaGuardia%' OR Zone ILIKE '%Newark%'"}
+tool_call: run_sql: {'sql': "SELECT COUNT(*) AS total, SUM(CASE WHEN PULocationID IN (SELECT LocationID FROM zones WHERE Zone IN ('JFK Airport','LaGuardia Airport','Newark Airport')) OR DOLocationID IN (SELECT LocationID FROM zones WHERE Zone IN ('JFK Airport','LaGuardia Airport','Newark Airport')) THEN 1 ELSE 0 END) AS airport_trips FROM trips"}
 CORRECT. expected='8.32' got=8.32
 
 ===== Q28: Which pickup borough has the highest total tips as a percentage of total fares, for credit card trips with fare_amount > 0? =====
-tool_call: run_sql: {'sql': 'SELECT z.Borough, SUM(t.tip_amount)/SUM(t.fare_amount)*100 AS pct\nFROM trips t JOIN zones z ON t.PULocationID = z.LocationID\nWHERE t.payment_type = 1 AND t.fare_amount > 0\nGROUP BY z.Borough\nORDER BY pct DESC'}
+tool_call: run_sql: {'sql': 'SELECT z.Borough, SUM(t.tip_amount) AS total_tips, SUM(t.fare_amount) AS total_fares, 100.0 * SUM(t.tip_amount) / SUM(t.fare_amount) AS tip_pct FROM trips t JOIN zones z ON t.PULocationID = z.LocationID WHERE t.payment_type = 1 AND t.fare_amount > 0 GROUP BY z.Borough ORDER BY tip_pct DESC'}
 CORRECT. expected='manhattan' got='Manhattan'
 
 ===== Q29: How many trips start and end in the same zone? =====
@@ -117,7 +118,7 @@ tool_call: run_sql: {'sql': 'SELECT COUNT(*) FROM trips WHERE PULocationID = DOL
 CORRECT. expected='160076' got=160076
 
 ===== Q30: Among zones with at least 1,000 pickups, which has the highest average fare? =====
-tool_call: run_sql: {'sql': 'SELECT z.Zone, COUNT(*) cnt, AVG(t.fare_amount) avg_fare\nFROM trips t JOIN zones z ON t.PULocationID = z.LocationID\nGROUP BY z.Zone\nHAVING COUNT(*) >= 1000\nORDER BY avg_fare DESC\nLIMIT 5'}
+tool_call: run_sql: {'sql': 'SELECT z.Zone, z.Borough, COUNT(*) AS pickups, AVG(t.fare_amount) AS avg_fare\nFROM trips t\nJOIN zones z ON t.PULocationID = z.LocationID\nGROUP BY z.Zone, z.Borough\nHAVING COUNT(*) >= 1000\nORDER BY avg_fare DESC\nLIMIT 5'}
 CORRECT. expected='outside of nyc' got='Outside of NYC'
 
 Accuracy: 30/30 (100.0%)

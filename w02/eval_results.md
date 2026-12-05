@@ -2,6 +2,26 @@
 
 Each entry is one `run_evals.py` run against `eval_dataset.csv` (30 questions), via `agent.py`.
 
+## v3 — 2026-12-05
+
+**Average accuracy: 30/30 (100.0%)** across 3 runs of `run_evals.py`, model switched from
+`claude-sonnet-5` to `claude-haiku-5-5`.
+
+| Run | Accuracy | Tool calls | Failed question IDs |
+|---|---|---|---|
+| 1 | 30/30 (100.0%) | 31 | — |
+| 2 | 30/30 (100.0%) | 31 | — |
+| 3 | 30/30 (100.0%) | 32 | — |
+
+Change from v2: only `agent.py`'s `model` constant changed, to `claude-haiku-5-5`.
+Accuracy held fully (100% on all 3 runs, same as v2) and tool-call counts were
+unchanged — the schema-baked system prompt means the model isn't doing much
+query-discovery exploration either way, so this dataset's SQL questions don't appear
+to need Sonnet's extra reasoning over Haiku.
+
+Same non-determinism caveat as v1/v2 applies — accuracy/tool-call counts can still
+vary run to run since sampling isn't pinned.
+
 ## v2 — 2026-12-05
 
 **Average accuracy: 30/30 (100.0%)** across 3 runs of `run_evals.py`.

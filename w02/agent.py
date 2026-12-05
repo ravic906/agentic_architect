@@ -9,7 +9,7 @@ import duckdb
 import json
 
 client = Anthropic()
-model="claude-sonnet-5"
+model="claude-haiku-5-5"
 max_steps=8
 
 messages=[]
