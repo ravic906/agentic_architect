@@ -98,7 +98,7 @@ def run_tools(message):
     for tool_request in tool_requests:
         print(f'tool_call: {tool_request.name}:', tool_request.input)
 
-        try:
+        try: 
             tool_output=tool_run(tool_request.name,tool_request.input)
             tool_result_block={
                         "type":"tool_result",
