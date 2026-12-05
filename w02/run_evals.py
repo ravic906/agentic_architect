@@ -9,6 +9,12 @@ import agent
 BASE_DIR = Path(__file__).resolve().parent
 JSON_OBJECT_RE = re.compile(r"\{[^{}]*\}")
 
+# $ per million tokens (input, output)
+PRICING = {
+    "claude-sonnet-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
+}
+
 
 def extract_answer(reply_text):
     # score.py reads the LAST JSON object in the reply
@@ -70,6 +76,14 @@ def main():
     total = len(rows)
     print(f"\nAccuracy: {correct}/{total} ({100 * correct / total:.1f}%)")
     print(f"Failed question IDs: {failed_ids}")
+
+    print(f"\nModel: {agent.model}")
+    print(f"Total input tokens: {agent.total_in}")
+    print(f"Total output tokens: {agent.total_out}")
+    if agent.model in PRICING:
+        in_price, out_price = PRICING[agent.model]
+        cost = agent.total_in / 1_000_000 * in_price + agent.total_out / 1_000_000 * out_price
+        print(f"Estimated cost: ${cost:.4f}")
 
 
 if __name__ == "__main__":

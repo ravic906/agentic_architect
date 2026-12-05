@@ -2,6 +2,28 @@
 
 Each entry is one `run_evals.py` run against `eval_dataset.csv` (30 questions), via `agent.py`.
 
+## v4 — 2026-12-05
+
+**Cost comparison, 1 run each**, with token usage/cost tracking added (`agent.py` now
+accumulates `total_in`/`total_out` from `response.usage` in `chat()`; `run_evals.py`
+prints totals and an estimated $ cost at the end). Model switched back to
+`claude-sonnet-5` after this comparison.
+
+| Model | Accuracy | Tool calls | Input tokens | Output tokens | Est. cost |
+|---|---|---|---|---|---|
+| claude-sonnet-5 | 30/30 (100.0%) | 32 | 88,231 | 4,502 | $0.2215 |
+| claude-haiku-5-5 | 30/30 (100.0%) | 31 | 83,753 | 6,648 | $0.0117 |
+
+Logs: `run_sonnet_cost.log`, `run_haiku_cost.log`. Pricing used: Sonnet $2.00/$10.00 per
+MTok (in/out), Haiku $0.10/$0.50 per MTok.
+
+This fills a gap in v2/v3: those runs never captured token usage, so there was no cost
+data backing the "accuracy holds" conclusion in v3. With cost tracked, Haiku is ~19x
+cheaper than Sonnet on this single-run comparison, with the same accuracy (100%) and
+essentially the same tool-call count — Haiku wrote somewhat more output tokens
+(more verbose intermediate text) but needed one fewer tool call. Single-run numbers
+only; no variance data across repeats yet for cost.
+
 ## v3 — 2026-12-05
 
 **Average accuracy: 30/30 (100.0%)** across 3 runs of `run_evals.py`, model switched from

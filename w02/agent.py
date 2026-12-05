@@ -9,10 +9,12 @@ import duckdb
 import json
 
 client = Anthropic()
-model="claude-haiku-5-5"
+model="claude-sonnet-5"
 max_steps=8
 
 messages=[]
+total_in=0
+total_out=0
 
 #helper functions
 def add_user_message(messages,message):
@@ -35,6 +37,9 @@ def chat(messages,tools=None,system=None):
     if system:
         params["system"]=system
     response=client.messages.create(**params)
+    global total_in,total_out
+    total_in += response.usage.input_tokens
+    total_out += response.usage.output_tokens
     return response
 
 
