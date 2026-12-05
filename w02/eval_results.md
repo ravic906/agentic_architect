@@ -14,8 +14,7 @@ prints totals and an estimated $ cost at the end). Model switched back to
 | claude-sonnet-5 | 30/30 (100.0%) | 32 | 88,231 | 4,502 | $0.2215 |
 | claude-haiku-5-5 | 30/30 (100.0%) | 31 | 83,753 | 6,648 | $0.0117 |
 
-Logs: `run_sonnet_cost.log`, `run_haiku_cost.log`. Pricing used: Sonnet $2.00/$10.00 per
-MTok (in/out), Haiku $0.10/$0.50 per MTok.
+Pricing used: Sonnet $2.00/$10.00 per MTok (in/out), Haiku $0.10/$0.50 per MTok.
 
 This fills a gap in v2/v3: those runs never captured token usage, so there was no cost
 data backing the "accuracy holds" conclusion in v3. With cost tracked, Haiku is ~19x
@@ -54,8 +53,6 @@ vary run to run since sampling isn't pinned.
 | 2 | 30/30 (100.0%) | 31 | — |
 | 3 | 30/30 (100.0%) | 32 | — |
 
-Full logs saved per run: `run4.log`, `run5.log`, `run6.log`.
-
 Change from v1: `agent.py`'s system prompt now has the `trips`/`zones` schema baked in
 directly, and the `run_sql` tool description and schema no longer tell the model to
 discover it via `SHOW TABLES`/`DESCRIBE`. Since the schema is fixed (same local
@@ -75,8 +72,6 @@ run to run since sampling isn't pinned.
 | 1 | 29/30 (96.7%) | 78 | 26 |
 | 2 | 30/30 (100.0%) | 75 | — |
 | 3 | 30/30 (100.0%) | 80 | — |
-
-Full logs saved per run: `run1.log`, `run2.log`, `run3.log`.
 
 Notes on the one failure:
 
