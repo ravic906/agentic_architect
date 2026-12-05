@@ -17,7 +17,7 @@ id,question,expected,how_verified
 16,"How many trips lasted longer than 60 minutes (over 3,600 seconds between pickup and dropoff)?",72156,"independent SQL, w01/verify.ipynb"
 17,"What is the average trip duration in minutes?",18.75,"independent SQL, w02/verify.ipynb"
 18,"How many trips were charged an Airport_fee greater than 0?",249550,"independent SQL, w02/verify.ipynb"
-19,"Which RatecodeID, other than standard rate (1), has the most trips?",99,"independent SQL, w02/verify.ipynb"
+19,"Which RatecodeID, other than standard rate (1), has the most trips? It's important to not consider unknown codes, which is 99 in this case.",2,"independent SQL, w02/verify.ipynb"
 20,"How many trips have a fare_amount of zero or less?",16542,"independent SQL, w02/verify.ipynb"
 21,"Which pickup zone has the most trips?",upper east side south,"independent SQL, w01/verify.ipynb"
 22,"Which borough has the most pickups?",manhattan,"independent SQL, w02/verify.ipynb"
@@ -26,6 +26,6 @@ id,question,expected,how_verified
 25,"Which dropoff zone receives the most trips that start at JFK Airport?",times sq/theatre district,"independent SQL, w02/verify.ipynb"
 26,"What is the most common pickup-to-dropoff zone pair?",upper east side south -> upper east side north,"independent SQL, w02/verify.ipynb"
 27,"What share of all trips start or end at JFK, LaGuardia or Newark, as a percentage?",8.32,"independent SQL, w01/verify.ipynb"
-28,"Which borough has the highest average tip percentage on credit card trips?",bronx,"independent SQL, w02/verify.ipynb"
+28,"Which pickup borough has the highest total tips as a percentage of total fares, for credit card trips with fare_amount > 0?",manhattan,"independent SQL, w02/verify.ipynb",
 29,"How many trips start and end in the same zone?",160076,"independent SQL, w01/verify.ipynb"
 30,"Among zones with at least 1,000 pickups, which has the highest average fare?",outside of nyc,"independent SQL, w02/verify.ipynb"
