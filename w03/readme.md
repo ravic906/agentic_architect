@@ -7,7 +7,7 @@ The data access lives in an MCP server; the agent gets its tools and schema from
 - `server.py`: MCP server
   - tool `run_query`: read-only DuckDB SQL over the taxi data
   - resource `taxi://schema`: tables, columns, code meanings, metric definitions
-- `agent.py`: MCP client + Claude agent loop (max 8 steps). Connects to the server
+- `agent.py`: MCP clientmcp_ + Claude agent loop (max 8 steps). Connects to the server
   over stdio, gets tools via `list_tools()`, loads the schema via `read_resource()`.
 
 ## Setup
