@@ -4,7 +4,7 @@ An agent that answers questions about NYC yellow taxi data (Sep 2026, 3.88M trip
 The data access lives in an MCP server; the agent gets its tools and schema from it.
 
 ## How it works
-- `server.py`: MCP server
+- `mcp_server.py`: MCP server
   - tool `run_query`: read-only DuckDB SQL over the taxi data
   - resource `taxi://schema`: tables, columns, code meanings, metric definitions
 - `agent.py`: MCP clientmcp_ + Claude agent loop (max 8 steps). Connects to the server
