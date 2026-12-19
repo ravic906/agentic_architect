@@ -38,4 +38,8 @@ tool_call: run_query: {'sql': 'SELECT 100.0 * SUM(CASE WHEN payment_type = 1 THE
 tool_call: run_query: {'sql': "SELECT LocationID, Zone, Borough FROM zones WHERE Zone ILIKE '%JFK%' OR Zone ILIKE '%LaGuardia%' OR Zone ILIKE '%Newark%'"}
 tool_call: run_query: {'sql': 'SELECT 100.0 * SUM(CASE WHEN PULocationID IN (1,132,138) OR DOLocationID IN (1,132,138) THEN 1 ELSE 0 END) / COUNT(*) AS pct FROM trips'}
 Share of trips starting or ending at JFK, LaGuardia, or Newark airports is approximately 8.32%.
+4. Question here:"Among zones with at least 1,000 pickups, which has the highest average fare?"
+tool_call: run_query: {'sql': '\nSELECT z.Zone, z.Borough, COUNT(*) AS pickups, AVG(t.fare_amount) AS avg_fare\nFROM trips t\nJOIN zones z ON t.PULocationID = z.LocationID\nGROUP BY z.Zone, z.Borough\nHAVING COUNT(*) >= 1000\nORDER BY avg_fare DESC\nLIMIT 5\n'}
+The zone "Outside of NYC" has the highest average fare among zones with at least 1,000 pickups, at approximately 95.76.
 
+{"answer": "Outside of NYC"}
