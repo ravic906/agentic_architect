@@ -18,7 +18,7 @@ The data access lives in an MCP server; the agent gets its tools and schema from
 
 ## Run
 - Ask one question: `python agent.py`
-- Inspect the server: `mcp dev server.py`
+- Inspect the server: `mcp dev mcp_server.py`
 - Run the eval set: `python run_evals.py`
 
 ## Results
